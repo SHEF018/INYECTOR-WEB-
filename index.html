@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>INYECTOR SENSI XIT</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap');
+
+:root{
+  --main:#00f0ff;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Orbitron',sans-serif;
+  background:#000;
+  color:var(--main);
+}
+
+.wrap{
+  width:95%;
+  max-width:1300px;
+  margin:20px auto;
+  background:rgba(0,0,0,.75);
+  border-radius:15px;
+  padding:20px;
+  box-shadow:0 0 40px rgba(0,0,0,.9);
+  position:relative;
+}
+
+/* separación del título */
+h1{
+  text-align:center;
+  margin-top:25px;
+  margin-bottom:10px;
+}
+
+.controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  justify-content:center;
+  margin-bottom:15px;
+}
+
+input[type=file]{
+  padding:10px 16px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  background:linear-gradient(90deg,#00f0ff,#7b59ff);
+  font-weight:bold;
+}
+
+.editor-wrapper{
+  height:24vh;
+  display:flex;
+  background:rgba(0,0,0,.8);
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:10px;
+  border:1px solid var(--main);
+}
+
+.line-numbers{
+  width:50px;
+  background:#000;
+  color:#7b59ff;
+  text-align:right;
+  padding:10px 5px;
+  font-family:monospace;
+  overflow:hidden;
+}
+
+.line-numbers div{
+  height:1.2em;
+}
+
+.editor-content{
+  flex:1;
+  padding:10px;
+  outline:none;
+  white-space:pre-wrap;
+  font-family:monospace;
+  overflow:auto;
+  color:#fff;
+}
+
+.meta{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  color:#ccc;
+  margin-top:10px;
+}
+
+.settings-toggle{
+  position:absolute;
+  left:10px;
+  top:10px;
+  font-size:20px;
+  cursor:pointer;
+  background:#000;
+  padding:8px;
+  border-radius:50%;
+  border:1px solid var(--main);
+}
+
+.settings-panel{
+  position:absolute;
+  left:10px;
+  top:50px;
+  width:200px;
+  background:#000;
+  padding:10px;
+  border-radius:10px;
+  display:none;
+  border:1px solid var(--main);
+}
+
+.settings-panel label{
+  font-size:12px;
+}
+
+.inject-area{
+  text-align:center;
+  margin-top:15px;
+}
+
+#injectBtn{
+  padding:12px 30px;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  background:linear-gradient(90deg,#00f0ff,#7b59ff);
+  color:#000;
+  box-shadow:0 0 10px #00f0ff;
+}
+
+#injectBtn:active{
+  transform:scale(.96);
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.8);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+
+.modal-content{
+  background:#000;
+  border:1px solid var(--main);
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+  width:90%;
+  max-width:320px;
+}
+
+.modal-content h3{
+  margin-top:0;
+}
+
+.game-btn{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+  background:linear-gradient(90deg,#00f0ff,#7b59ff);
+}
+
+/* marca de agua arreglada */
+.watermark{
+  position:fixed;
+  top:10px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  color:#ffffff;
+  opacity:1;
+  pointer-events:none;
+  z-index:9999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<h1>INYECTOR 🌐</h1>
+
+<div class="controls" id="inputs" style="display:none;"></div>
+<div id="editors"></div>
+
+<div class="inject-area">
+  <button id="injectBtn">INYECTAR</button>
+</div>
+
+<div class="meta">
+  <div id="sizeInfo">Tamaño: 0 bytes</div>
+  <div id="statusInfo">Esperando acción</div>
+</div>
+
+<div class="settings-toggle" id="settingsToggle">⚙️</div>
+
+<div class="settings-panel" id="settingsPanel">
+  <label>Casillas</label>
+  <select id="slotSelector">
+    <option value="0" selected>0</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+    <option value="5">5</option>
+    <option value="6">6</option>
+    <option value="7">7</option>
+    <option value="8">8</option>
+  </select>
+  <br><br>
+  <label>Color interfaz</label>
+  <input type="color" id="colorPicker" value="#00f0ff">
+</div>
+
+</div>
+
+<div class="modal" id="gameModal">
+  <div class="modal-content">
+    <h3>Selecciona el juego</h3>
+    <button class="game-btn" id="ffNormal">Free Fire</button>
+    <button class="game-btn" id="ffMax">Free Fire MAX</button>
+  </div>
+</div>
+
+<div class="watermark">@sensixit.oficial</div>
+
+<script>
+const inputsContainer=document.getElementById("inputs")
+const editorsContainer=document.getElementById("editors")
+const editors=[]
+const numbers=[]
+const filesLoaded=[]
+let totalFileSize=0
+
+function crearSlots(total){
+  inputsContainer.innerHTML=""
+  editorsContainer.innerHTML=""
+  editors.length=0
+  numbers.length=0
+  filesLoaded.length=0
+  totalFileSize=0
+  document.getElementById("sizeInfo").textContent="Tamaño: 0 bytes"
+
+  if(total>0){inputsContainer.style.display="flex"} 
+  else{inputsContainer.style.display="none";return}
+
+  for(let i=1;i<=total;i++){
+    let input=document.createElement("input")
+    input.type="file"
+    inputsContainer.appendChild(input)
+
+    let wrapper=document.createElement("div")
+    wrapper.className="editor-wrapper"
+
+    let nums=document.createElement("div")
+    nums.className="line-numbers"
+
+    let editor=document.createElement("div")
+    editor.className="editor-content"
+    editor.contentEditable=true
+
+    wrapper.appendChild(nums)
+    wrapper.appendChild(editor)
+    editorsContainer.appendChild(wrapper)
+
+    editors[i]=editor
+    numbers[i]=nums
+
+    editor.addEventListener("input",()=>updateLines(i))
+    editor.addEventListener("scroll",()=>{nums.scrollTop=editor.scrollTop})
+
+    input.addEventListener("change",function(){
+      const file=this.files[0]
+      if(!file)return
+      filesLoaded[i]=file
+      totalFileSize+=file.size
+      updateSize()
+      const reader=new FileReader()
+      reader.onload=e=>{
+        editor.innerText=e.target.result
+        updateLines(i)
+      }
+      reader.readAsText(file)
+    })
+  }
+}
+
+function updateLines(i){
+  let text=editors[i].innerText.split("\n")
+  numbers[i].innerHTML=""
+  for(let j=0;j<text.length;j++){
+    let d=document.createElement("div")
+    d.textContent=j+1
+    numbers[i].appendChild(d)
+  }
+}
+
+function updateSize(){
+  document.getElementById("sizeInfo").textContent="Tamaño: "+totalFileSize+" bytes"
+}
+
+document.getElementById("slotSelector").onchange=function(){
+  crearSlots(parseInt(this.value))
+}
+
+document.getElementById("settingsToggle").onclick=function(){
+  let p=document.getElementById("settingsPanel")
+  p.style.display=p.style.display=="block"?"none":"block"
+}
+
+document.getElementById("colorPicker").addEventListener("input",function(){
+  document.documentElement.style.setProperty('--main',this.value)
+})
+
+document.getElementById("injectBtn").onclick=function(){
+  document.getElementById("statusInfo").textContent="Leyendo archivos..."
+  setTimeout(()=>{
+    document.getElementById("statusInfo").textContent="Archivos leídos ✔"
+    document.getElementById("gameModal").style.display="flex"
+  },600)
+}
+
+document.getElementById("ffNormal").onclick=function(){
+  window.location.href="freefire://"
+}
+
+document.getElementById("ffMax").onclick=function(){
+  window.location.href="freefiremax://"
+}
+</script>
+
+</body>
+</html
